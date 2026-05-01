@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Desafio GRC | Be Safe Inc</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --navy-deep: #040e1e;
+  --navy: #071529;
+  --navy-mid: #0c2040;
+  --navy-light: #122b52;
+  --blue: #1a4a8a;
+  --blue-bright: #2563c4;
+  --gold-dark: #7a5c2a;
+  --gold: #c9973a;
+  --gold-light: #e4b96a;
+  --gold-pale: #f5e6c8;
+  --gold-shine: #fdf3dd;
+  --ink: #f0f4ff;
+  --ink-muted: #8fa3c8;
+  --ink-dim: #4d6490;
+  --card-bg: rgba(12, 32, 64, 0.7);
+  --card-border: rgba(201, 151, 58, 0.25);
+  --line: rgba(201, 151, 58, 0.15);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--navy-deep);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(26,74,138,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(201,151,58,0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #040e1e 0%, #071529 50%, #061220 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Gold texture overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='none'/%3E%3Ccircle cx='30' cy='30' r='0.5' fill='rgba(201,151,58,0.08)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  position: relative;
+  z-index: 10;
+  padding: 0;
+  background: linear-gradient(135deg, #040e1e 0%, #0c2040 60%, #071529 100%);
+  border-bottom: 1px solid var(--card-border);
+  overflow: hidden;
+}
+
+header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold-dark), var(--gold-light), var(--gold), var(--gold-dark), transparent);
+}
+
+header::after {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,151,58,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.header-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 48px 32px 44px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.brand-seal {
+  width: 42px; height: 42px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: radial-gradient(circle, rgba(201,151,58,0.15), transparent);
+}
+
+.brand-seal svg {
+  width: 20px; height: 20px;
+  fill: var(--gold-light);
+}
+
+.brand-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+}
+
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #ffffff 0%, var(--gold-light) 50%, #e8d4a8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  max-width: 760px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+.subtitle strong {
+  color: var(--gold-light);
+  font-weight: 500;
+}
+
+.wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 28px 32px;
+  margin: 18px 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,151,58,0.4), transparent);
+}
+
+.card:hover {
+  border-color: rgba(201,151,58,0.4);
+}
+
+.card h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--gold-light);
+  margin: 0 0 20px;
+  letter-spacing: 0.01em;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+label.field-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+input[type=text] {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid rgba(201,151,58,0.3);
+  border-radius: 12px;
+  font-size: 15px;
+  background: rgba(4,14,30,0.5);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+input[type=text]:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,151,58,0.15);
+}
+
+input[type=text]::placeholder {
+  color: var(--ink-dim);
+}
+
+.small {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: rgba(26,74,138,0.2);
+  border-radius: 10px;
+  border-left: 3px solid var(--blue-bright);
+}
+
+/* Timeline */
+.timeline {
+  border-left: 2px solid var(--gold-dark);
+  padding-left: 24px;
+  margin-top: 8px;
+}
+
+.timeline-item {
+  margin: 14px 0;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -30px;
+  top: 7px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--navy-deep);
+  box-shadow: 0 0 0 2px var(--gold-dark);
+}
+
+.timeline-item .month {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.timeline-item p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+/* Quiz */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(26,74,138,0.3);
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(201,151,58,0.2);
+  margin-bottom: 14px;
+}
+
+.badge.critical {
+  background: rgba(138,31,31,0.25);
+  color: #f87171;
+  border-color: rgba(248,113,113,0.25);
+}
+
+.qtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  line-height: 1.4;
+  color: #e8eeff;
+}
+
+.option {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid rgba(201,151,58,0.15);
+  border-radius: 12px;
+  margin: 8px 0;
+  cursor: pointer;
+  background: rgba(4,14,30,0.4);
+  transition: all 0.2s;
+  color: var(--ink-muted);
+  font-size: 14.5px;
+}
+
+.option:hover {
+  border-color: rgba(201,151,58,0.45);
+  background: rgba(26,74,138,0.2);
+  color: var(--ink);
+}
+
+.option input[type=radio] {
+  margin-top: 3px;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+button {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+  color: var(--navy-deep);
+  box-shadow: 0 4px 20px rgba(201,151,58,0.35);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 28px rgba(201,151,58,0.55);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(12,32,64,0.8);
+  color: var(--ink-muted);
+  border: 1px solid rgba(201,151,58,0.25);
+}
+
+.btn-secondary:hover {
+  border-color: rgba(201,151,58,0.5);
+  color: var(--ink);
+}
+
+/* Result */
+.result {
+  padding: 24px;
+  border-radius: 16px;
+  margin-top: 20px;
+  animation: fadeIn 0.4s ease;
+}
+
+.result h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.pass {
+  background: rgba(6,78,59,0.25);
+  border: 1px solid rgba(52,211,153,0.3);
+  color: #6ee7b7;
+}
+
+.pass h3 { color: #34d399; }
+
+.fail {
+  background: rgba(127,29,29,0.2);
+  border: 1px solid rgba(252,165,165,0.25);
+  color: #fca5a5;
+}
+
+.fail h3 { color: #f87171; }
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+  margin: 4px 0 20px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 12px;
+  padding: 36px 28px;
+  letter-spacing: 0.08em;
+  position: relative;
+  z-index: 10;
+  border-top: 1px solid var(--line);
+}
+
+.footer-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: var(--gold-dark);
+  margin-bottom: 6px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-animate {
+  animation: fadeIn 0.5s ease both;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
+  h1 { font-size: 34px; }
+  .header-inner, .wrap { padding: 24px 18px; }
+  .card { padding: 20px 18px; }
+  .btn-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-row">
+      <div class="brand-seal">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/>
+        </svg>
+      </div>
+      <span class="brand-label">Mariana BS &nbsp;·&nbsp; Be Safe Inc &nbsp;·&nbsp; GRC</span>
+    </div>
+    <h1>Desafio GRC</h1>
+    <p class="subtitle">
+      Prova técnica com <strong>20 questões situacionais</strong> baseadas no case Be Safe Inc. 
+      A alternativa correta é a mais defensável para auditoria, governança, risco e conformidade. 
+      O relatório em PDF e o certificado só são emitidos para <strong>participantes aprovados</strong>.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Identificação -->
+  <section class="card card-animate" style="animation-delay:0.05s">
+    <h2>Identificação do participante</h2>
+    <div class="divider"></div>
+    <div class="grid">
+      <div>
+        <label class="field-label" for="nome">Nome completo</label>
+        <input id="nome" type="text" placeholder="Nome para relatório e certificado">
+      </div>
+      <div>
+        <label class="field-label" for="org">Organização / turma</label>
+        <input id="org" type="text" placeholder="Opcional">
+      </div>
+    </div>
+    <p class="small">Critério de aprovação: mínimo de <strong>16 acertos em 20</strong>. Erros em questões críticas de terceiros, IA ou expansão regulatória bloqueiam aprovação, mesmo com pontuação alta.</p>
+  </section>
+
+  <!-- Case -->
+  <section class="card card-animate" style="animation-delay:0.1s">
+    <h2>Case: Be Safe Inc</h2>
+    <div class="divider"></div>
+    <p style="color:var(--ink-muted); margin-top:0; font-size:15px;">
+      A Be Safe Inc cresceu rápido, adquiriu a DataFox Analytics, expandiu operação internacional e passou a usar IA para classificar fornecedores críticos. A área técnica trouxe muitos sinais relevantes para segurança, mas nem todos são materiais para GRC.
+    </p>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="month">Janeiro</div>
+        <p>Decisão de expansão para três países antes da revisão jurídica e de privacidade.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="month">Fevereiro</div>
+        <p>Aquisição da DataFox sem due diligence completa de segurança, contratos, privacidade e terceiros.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="month">Março</div>
+        <p>IA começa a priorizar fornecedores críticos sem documentação de critérios, validação, viés ou revisão humana.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="month">Abril</div>
+        <p>SOC registra alertas de tráfego anômalo, endpoints desatualizados e ruído operacional elevado.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="month">Maio</div>
+        <p>Auditoria identifica políticas antigas, evidências dispersas, contratos incompletos e ausência de owners claros.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz"></section>
+
+  <!-- Finalizar -->
+  <section class="card card-animate" style="animation-delay:0.15s">
+    <div class="btn-row">
+      <button class="btn-primary" onclick="finalizar()">Finalizar avaliação</button>
+      <button class="btn-secondary" onclick="window.location.reload()">Reiniciar / reembaralhar</button>
+    </div>
+    <div id="resultado"></div>
+  </section>
+
+  <canvas id="certCanvas" width="1400" height="980" style="display:none"></canvas>
+</main>
+
+<div class="footer">
+  <div class="footer-logo">Mariana BS</div>
+  Cybersecurity Engineer &nbsp;·&nbsp; Simulação educacional de GRC &nbsp;·&nbsp; 2026
+</div>
+
+<script>
+const SALT = "MarianaBS-BeSafe-GRC-2026::BancaExaminadora";
+const BANK = [{"theme": "Governança", "critical": true, "weight": 2, "q": "No caso da Be Safe Inc, a aquisição da DataFox sem due diligence completa deve ser tratada, em uma avaliação GRC, como qual achado principal?", "alts": ["Falha de governança de terceiros com risco herdado, exigindo inventário de obrigações, avaliação de controles e plano formal de integração.", "Evento operacional de integração de sistemas, exigindo aumento temporário de monitoramento técnico e revisão de alertas em ferramentas de segurança.", "Desvio de cronograma do projeto de fusão, exigindo replanejamento financeiro e priorização de atividades de infraestrutura corporativa.", "Risco residual aceitável por se tratar de empresa adquirida, exigindo apenas registro posterior no comitê executivo de tecnologia."], "commentX": "DEETGBQHEiuQioHGPEEVAEBnNjZIElRbWlNdJw8NBkGG0UEMCgYAAABSBShBFQYXCxMsMkOBwjJBAgANMzcxTldZQFlJAGITBxACKlgJCBsKAAAAXkEiAwAABg+i5ZCYJxZzAgkLWTUzN1hTWUEaGlktDxoRDikdEkFJCgAAAAFNbQcdGw8LAic3QjAAIEEDRV0rMy1CElRXFlNUNgQJEQCG36LOBk4RFgoRCD4AH0kSCxNiMlsjCToAAgpeZzMtWVdDElJfGjYTDxcAN1gOTR0LDAVPEQ4gDlIaCAMRLjZeYgw9FQMCXyaR5O6RXxJC+ZMhDwcAAGs=", "answerX": "fQ=="}, {"theme": "Risco", "critical": true, "weight": 2, "q": "A linha do tempo mostra expansão internacional antes da revisão de privacidade e contratos. Qual decisão é mais defensável para o comitê de riscos?", "alts": ["Condicionar a expansão à avaliação regulatória por jurisdição, classificação de dados, riscos de transferência e aceite formal do risco residual.", "Autorizar a expansão por oportunidade comercial, mantendo o tema regulatório como pendência operacional a ser fechada após o início da operação.", "Delegar a análise ao SOC, pois alertas de segurança podem indicar se há exposição material suficiente para suspender a expansão.", "Priorizar a contratação de nova ferramenta de DLP, pois a existência do controle técnico elimina a necessidade de avaliação regulatória prévia."], "commentX": "DEEXEREPDzGQji1FOg8SAF8pMyBEXV5TWhpfOggJBkEkDgABAA+iw6zRDm0FF0kODBMrNEyBwpDUAxYNNTckWF5RRvWJSCsAHU9BIRkFAhpOEQEcAQ4sCAFFQRoTIz1eJAAhoswLTi4zY0RcRFdEVFshCAENAClUQQ4GABUWDgYOPkEXSRMHEiE8DTAAIAgCEEwrciJOV1lGWRpKJw0PQwgrCxWuywACDQ5SAiIMAgwVCw82NgNiIzYTFARAIjw3TBJe8ZVVGjEUDBAVLAwUBEkKBAcGAaLuDlIuMy1P", "answerX": "fQ=="}, {"theme": "IA", "critical": true, "weight": 2, "q": "A Be Safe Inc usa IA para priorizar fornecedores críticos, mas não documentou critérios, validação ou revisão humana. Qual é a resposta GRC mais adequada?", "alts": ["Instituir governança do modelo, com finalidade, critérios, validação, monitoramento, revisão humana, accountability e registro de limitações.", "Manter o modelo em produção se a acurácia histórica for alta, pois o desempenho estatístico reduz a necessidade de governança formal.", "Transferir a responsabilidade para o fornecedor da plataforma, pois modelos de IA são avaliados exclusivamente por quem desenvolve o algoritmo.", "Usar o resultado da IA apenas como relatório consultivo, dispensando controle se a decisão final continuar registrada em ata."], "commentX": "BCBSDAxOJhAQDScdOgYDRUooJCZfXFFc9Z1bYgUBQwwqHAQBBlRBFB0dEY7SAQAVAU1iMF8rEZDIFAxCNH5jSVNUXUUWGjQAAgoFJLvGrsoBTUQCHQ8kFR0bAAMELCdCbkUhBBAMXoTxLA1aRV9XVFtuQQ8AAioNDxkIDAgIBgYYbQRSHRMPFSM+SCwRPEECAA0xO4CEQR9XREhVbEEvDxUkWAAOHByixQwbAG0PscoOTgQuOkArCzJBAQpbIiAtTFzzlVcU", "answerX": "fQ=="}, {"theme": "Compliance", "critical": false, "weight": 1, "q": "Durante a auditoria, a equipe encontra políticas antigas, controles parcialmente implantados e evidências de execução dispersas. Qual abordagem é mais correta?", "alts": ["Relacionar requisito, controle, evidência e responsável, identificando lacunas de desenho e operação antes de concluir sobre conformidade.", "Registrar conformidade parcial porque a política existe, deixando a validação de execução para um ciclo futuro de auditoria interna.", "Classificar o problema como falha operacional baixa, pois políticas aprovadas demonstram intenção suficiente de conformidade.", "Consolidar os documentos em repositório único e considerar a centralização como evidência suficiente de maturidade."], "commentX": "CAxSLjMtTWIjQi6m/hUPBkxnPICOXRBCRFVMI0ENDA8jFxMAAAoAAApSDj0EAAgCBw4sMkFsRZDoRgtIJDcwXvGRQF9VGi4ICQITZRsTBB2tyBYGHU1tAh0HFRwOLjYBYgAlCAKmhykxKkweEEBTSUotDx2gwDMdDUFJCBMBHgei5w8RAABOBGI2SycROhcPAUwjN20=", "answerX": "fQ=="}, {"theme": "NIST CSF 2.0", "critical": false, "weight": 1, "q": "Qual uso do NIST CSF 2.0 é mais adequado para a Be Safe Inc neste cenário?", "alts": ["Usar o CSF para organizar resultados esperados, priorizar lacunas e comunicar risco de cibersegurança entre áreas técnicas e executivas.", "Usar o CSF como checklist prescritivo de controles técnicos obrigatórios, substituindo o programa de gestão de riscos corporativos.", "Usar o CSF apenas para resposta a incidentes, pois sua aplicação fica restrita à função Recover e à comunicação pós-evento.", "Usar o CSF para certificar formalmente o SGSI, pois sua adoção equivale à certificação independente de segurança da informação."], "commentX": "AkE8IDI6QQEAa2JXfVFGCl8gMy1ESFESWU9OIQ4DBhJlHUEMAxsFBU8TQSgPBgwPCgQwfw0jEzINDwRfa3IzX1tfQF9AWzBBC0MCKhUUAwANABZPFxIrDgCqxgESYjdIYgY6AwMXXiI1Nl9TXvGRWxRiJAIGQSu7wgJJrchEDBcTOQgUAAIPouWQji1FPQQLRU4vNyBGXllBQhpKMAQdABMsDAgbBkA=", "answerX": "fQ=="}, {"theme": "ISO 27001", "critical": false, "weight": 1, "q": "Ao avaliar ISO/IEC 27001:2022 no caso, qual conclusão demonstra melhor raciocínio de auditoria?", "alts": ["O SGSI deve demonstrar escopo, riscos, controles aplicáveis, evidências de operação, melhoria contínua e responsabilidades definidas.", "O SGSI está adequado se a organização possuir controles técnicos modernos, ainda que não exista escopo formal ou análise de risco documentada.", "A conformidade depende principalmente do número de controles implantados, independentemente da aplicabilidade e do contexto organizacional.", "A norma deve ser usada apenas pelo time técnico, pois gestão de riscos e responsabilidades executivas pertencem ao COBIT."], "commentX": "DEE7Oi5BKAcQDXBSY1FXXx93YHENRkJTQlsaMAQfFgg2ERUCGk4FAU8hJh4oSEkCAQ82NlU2Cn9BAxZOKCIsARJcW1JfSCMPrcQAaVgTBBoNDhdDUgIiDwYbDgIEMX8NLRU2EwemioTxLAESUURXVlMjosmgwipYBQhJCgQXCh8RKA8aBkELQS82QSoKIQgHRU4oPDfun15HVxQ=", "answerX": "fQ=="}, {"theme": "COBIT", "critical": false, "weight": 1, "q": "A diretoria quer saber se TI está entregando valor e controlando riscos. Qual leitura mais adequada com COBIT 2019?", "alts": ["Avaliar objetivos de governança e gestão, responsabilidades, métricas, alinhamento ao negócio e capacidade dos processos relevantes.", "Executar hardening dos servidores críticos, pois COBIT é primariamente um catálogo técnico de configuração segura.", "Medir somente disponibilidade de sistemas, pois valor de TI é demonstrado por tempo de serviço sem interrupção.", "Substituir gestão de riscos por auditoria anual, pois COBIT concentra a responsabilidade na verificação independente."], "commentX": "Di4wIDVOADI8RCNFNA4QAF8pMy3ulVESUxpdJxIaoMIqWAUISSdHMENSACEIHAEAAAUtc0IgDzYVDxNCNHInSBJkexZbGi0DBAYVLA4OHkkNDhYfHRMsFRsfDh1NYiFIMRU8DxUETy4+KklTVFdFFhoyEwEABDYLDh5FTgynxgYTJAITGkELQSc9WTAANABGAUhnJCJBXUIc", "answerX": "fQ=="}, {"theme": "Terceiros", "critical": true, "weight": 2, "q": "Um fornecedor crítico da DataFox processa dados de clientes, mas não há contrato atualizado nem avaliação de segurança. Qual achado é mais forte?", "alts": ["Gestão inadequada de terceiros com lacuna contratual, risco de privacidade, ausência de avaliação de controles e indefinição de responsabilidades.", "Exposição técnica moderada, resolvida pela inclusão do fornecedor na lista de ativos monitorados pelo SIEM corporativo.", "Pendência administrativa de compras, sem impacto GRC relevante enquanto não houver incidente confirmado envolvendo o fornecedor.", "Risco de disponibilidade, tratado prioritariamente com cláusula de SLA e multa por indisponibilidade do serviço prestado."], "commentX": "Cw4ABwQNBCY8X2IUJgRGFV8oMSZeQVESUlteLRJOEAQoWAICBxoTBRsdQSwVBwgNBxsjN0JiAHMAEARBLjOAivGTXRZeX2ICAQ0VNxcNCBpOos1PAAg+Ah1JJjwiYiFILgAlAAgRSH1yM19bRlNVU14jBQtPQTcdEh0GABIFDRsNJAUTDQQdTWIyWCYMJw4UDExrcjBYUF9CU0hbJg4cBhJpWAgDCgcFAQEGBD5BF0kCAQ82OkM3DDcAAgAD", "answerX": "fQ=="}, {"theme": "Evidência", "critical": false, "weight": 1, "q": "A banca apresenta prints de dashboard, ata de reunião e planilha de riscos. Qual evidência é mais robusta para sustentar efetividade de controle?", "alts": ["Registro de execução recorrente, rastreável, aprovado por responsável, associado ao controle e compatível com o período auditado.", "Print recente do dashboard, pois a existência da visualização prova que o controle foi executado continuamente no período.", "Ata informando que o controle será implantado, pois a aprovação executiva comprova governança suficiente.", "Planilha sem trilha de alteração, desde que contenha classificação de risco e nomes das áreas responsáveis."], "commentX": "CBcbDaLEDyE6TGIBNkEDA0gzOzVEVlFWUxpKMAQNChIkWBIIG04TBRwGEyii0x8EAk1ikIAsETYGFAQBZyYmQEJfQFdWVycPGgZBJBwEHBwPBQVDUgA+Eh0KCA8FI3NMLUUwDggRXyg+Jg1XEFNGSFU0AAoCTioIBB8ICgBEDB0PKw4ABAROBSc1RCwMNw5I", "answerX": "fQ=="}, {"theme": "Prioridade", "critical": false, "weight": 1, "q": "Há três temas: alertas de SIEM, contrato de terceiro sem cláusula de privacidade e política de IA inexistente. Qual priorização é mais adequada?", "alts": ["Tratar terceiros e IA como riscos estruturais de governança, usando os alertas como insumo operacional para análise de exposição.", "Priorizar somente o SIEM, pois alertas indicam ameaça ativa e automaticamente superam riscos de governança ainda não materializados.", "Postergar terceiros e IA até a próxima auditoria, pois ambos dependem de validação jurídica antes de qualquer ação de segurança.", "Resolver primeiro a política de IA, pois documentos corporativos sempre têm precedência sobre contratos e incidentes operacionais."], "commentX": "DEEfDA0GDjBzXycWIw4VEUxnIjFEXUJbTFsaMAgdAA5lHRIZGxsVER0TDW0SFwRBBwYsPF8jF3MOFgBfJpHk7pFfHBZpcwcsTqDIZREPHhwDDl9PBgQ/AhcAEwESYjYNCyRzEQkBSCpyMUhCQldFX1Q2ABxDEywLAgIaTgwFGxcTJAAbGkEKBGI0QjQAIQ8HC+7gM2NIElNdW0pWKwAAAARr", "answerX": "fQ=="}, {"theme": "Risco residual", "critical": false, "weight": 1, "q": "A área de negócio quer aceitar o risco de operar a nova unidade sem concluir o plano de adequação. O que a banca esperaria?", "alts": ["Registro formal do risco residual, justificativa, prazo, responsável, impacto, controles compensatórios e aceite por autoridade competente.", "Autorização verbal do diretor de tecnologia, pois a decisão é urgente e será regularizada após estabilização da operação.", "Registro no backlog de segurança, pois a existência de demanda criada comprova tratamento adequado do risco.", "Classificação automática como risco baixo, desde que não exista incidente confirmado no ambiente recém-integrado."], "commentX": "DAIXABULQSY2DTAMIAIJRV01NyBEQVESRV9IYgcBEQwkFE1NAAAHCx0fACkOXkkNBwwrJ0wmCn9BBQpAZyAmXkJfXEX5mzQEAk9BNQoAFwZCQQ4aARUkBxsKABoINDIBYgY8DxIXQis3MA1RX19GX1QxABqg0jcRDh5JC0EFGgYOPwgWCAULQSM3SDMQMgUHSw==", "answerX": "fQ=="}, {"theme": "Auditoria", "critical": false, "weight": 1, "q": "Ao redigir o achado, qual estrutura fica mais alinhada a uma avaliação profissional de GRC?", "alts": ["Critério, condição, causa, efeito, evidência, risco, recomendação, responsável e prazo de tratamento.", "Descrição técnica, ferramenta impactada, print do alerta, nome do analista e sugestão de troca de solução.", "Resumo executivo, opinião do auditor, lista de reuniões realizadas e observação de esforço da equipe.", "Histórico do incidente, linha do tempo técnica, comandos executados e conclusão sobre provável atacante."], "commentX": "DAIaCAUBQTIhQiQMIBIPCkMmPmNJV0ZXFlZTJQAcQwI3ERWuwBwIC0NSAiIPFgCiyaLhPAFiBjIUFQQBZzclSFtEXRoaXzQICqDLKxsIDEVOEw0cEQ5tBFIbBA0OLzZDJgSQxqXGQmcxLEASQldFSlUsEq3CFyAUQQhJHhMFFR1PbTWxwAIACCEyDTEAPkEFF0QzkepfW18SWPmZLUEdFhIxHQ8ZCE4mNixc", "answerX": "fQ=="}, {"theme": "LGPD", "critical": false, "weight": 1, "q": "A empresa coleta dados de clientes da DataFox para unificação comercial. Qual ponto GRC precisa ser validado primeiro?", "alts": ["Base legal, finalidade, minimização, transparência, compartilhamento, retenção e papéis dos agentes de tratamento.", "Capacidade de armazenamento, criptografia do banco e tempo de resposta da API de integração comercial.", "Quantidade de registros duplicados, pois duplicidade é o principal indicador de não conformidade regulatória.", "Tipo de CRM utilizado, pois a escolha da ferramenta define automaticamente a conformidade com proteção de dados."], "commentX": "AkEGGwAaAC82QzYKcwUDRUkmNixeElVKX11fYgMPEARlFAQKCAJNRAkbDywNGw0ACgRuc0MnBjYSFQxJJjYmAl9ZXF9XUzgArcSi5hdNTR0cAAocAgA/otgHAgcAbnNfJxE2D6XC7uQ9bw1RX19GW0g2CAILACgdDxkGTgRECxcHJA8bqsatwi1zSSdFMA4IEV8oPiJJXUIdWUpfMAAKDBNr", "answerX": "fQ=="}, {"theme": "Continuidade", "critical": false, "weight": 1, "q": "A integração trouxe dependência de um serviço externo sem BIA atualizado. Qual conclusão é mais correta?", "alts": ["Há lacuna de continuidade, pois criticidade, RTO, RPO, dependências e impacto ao negócio não foram reavaliados.", "Há apenas risco técnico, pois continuidade é validada pela disponibilidade contratual informada no SLA do fornecedor.", "Não há achado se o serviço externo não apresentou indisponibilidade nos últimos doze meses de operação.", "Há conformidade suficiente se o fornecedor possuir certificação, independentemente da dependência no processo de negócio."], "commentX": "DygzSREcBCE6XiNFIQQACUgzOzENQkJdVV9JMQ4dT0EhHREIBwqizgERCCwSXkkIAxEjMFktSXMzMioNInIRfX0eEmV2e2IETgAENwwICwANAKfIscIiQRYMQQgOMD1IIQA3DhRFQ4TxLA1BRVBFTlM2FAsOQSQWoswFBxIBTxYEbQIdBxUHDzc6SSMBNkECBA0oICRMXFlIV/mdgcIBTQ==", "answerX": "fQ=="}, {"theme": "Controles compensatórios", "critical": false, "weight": 1, "q": "Um controle obrigatório não será implantado no prazo. Qual tratamento é mais defensável?", "alts": ["Definir controle compensatório proporcional, prazo, dono, critério de encerramento e aceite formal do risco remanescente.", "Remover o controle do escopo da auditoria para evitar não conformidade enquanto a equipe conclui a implantação.", "Declarar o controle como parcialmente implementado se existir orçamento aprovado para contratação futura da solução.", "Substituir o controle por monitoramento manual indefinido, sem necessidade de prazo se a equipe for experiente."], "commentX": "Dg4cHRMBDSdzTi0IIwQIFkwzkfBfW18SRkhfIQgdAkE2HRNNGRwOFAAAAiQOHAgNQkE2NkAyCiGixxdEKH5jSV1TR1tfVDYACgxNZRsOAEkKDgoAXkE9ExMTDkJBISFENqb6Ew8KDSM3Y0hcU1dESFsvBAAXDmUdQQwKCwgQClIFIkEAABINDmIhSC8EPQQVBkgpJiYD", "answerX": "fQ=="}, {"theme": "Métricas", "critical": false, "weight": 1, "q": "Qual indicador melhor demonstra evolução de maturidade GRC no caso?", "alts": ["Percentual de riscos críticos com tratamento no prazo, evidência validada, dono definido e risco residual aprovado.", "Número bruto de alertas tratados pelo SOC, independentemente de relação com riscos corporativos e controles.", "Quantidade de políticas publicadas no repositório, mesmo sem comprovação de treinamento ou operação dos controles.", "Volume de logs armazenados por mês, pois retenção elevada demonstra maturidade de governança corporativa."], "commentX": "AKLbHRMHAiNzahAmcwUDE0hnPyZJW0ISUV9JNqLNDEEhHUEfAB0CC0NSFT8ABggMCw82PAFiACUIAqaHKTEqTB4QXUFUXzASBgoRZR1BCQwNCBes0Q5tEh0LEwtBMDZeKwEmAApLDRE9L1hfVRJSXxojDQsRFSRXDQIOQRELA7HMOQgRCEEAouE8DTIXPBcHRUAmJjZfW1RTUl8U", "answerX": "fQ=="}, {"theme": "Conflito de interesse", "critical": false, "weight": 1, "q": "O gestor responsável por aprovar o fornecedor também patrocinou a aquisição. Qual preocupação de GRC deve ser levantada?", "alts": ["Potencial conflito de interesse, exigindo segregação de funções, revisão independente e registro transparente da decisão.", "Baixa maturidade técnica, exigindo treinamento do gestor em arquitetura de segurança e resposta a incidentes.", "Risco de performance contratual, exigindo aumento de SLA e penalidade financeira por falhas futuras.", "Falha de classificação de ativo, exigindo atualização do CMDB antes de qualquer deliberação executiva."], "commentX": "DBEABhcPouWQji1FIw4URV0mIDdIEllcQl9IJxIdAgUkWBECDQtBAwoAAD9BEQYPCA0rJ0JiATZBDwtZIiAmXkFVHBZ9aAFBCxsIIh1BHgwJEwEIE6LqotEGQQoEYjVYLKb0otMAXmtyMUhEWUH1mVViCAAHBDUdDwkMABUBTxdBORMTBxIeADCQhywGOgBI", "answerX": "fQ=="}, {"theme": "Plano de ação", "critical": false, "weight": 1, "q": "Qual plano de ação é mais consistente após os achados da auditoria?", "alts": ["Priorizar riscos críticos, definir owners, prazos, evidências, dependências, critérios de aceite e reporte periódico ao comitê.", "Criar uma lista única de tarefas técnicas, delegando a execução ao time de segurança sem envolvimento de negócio.", "Publicar nova política corporativa e considerar os achados encerrados após comunicação geral aos colaboradores.", "Contratar consultoria externa para todos os pontos, transferindo a responsabilidade pelos riscos até a entrega final."], "commentX": "HQ0TBw5OJhAQDScDNhUPE0JnICZcR1VAFkpIKw4cChsku8auygFBFAAAQT8IAQoOQkEtJEMnFyBNRhVfJigsXh4QV0BTXoHLAAAIJAtNTQ0LEQEBFqLnDxEAAB1NYjBfKxGQyBQMQjRyJ0gSUVFTU04nQQtDBioOBB8HDw+nyBNBKQRSCAIBDDIyQyoEPgQIEUJp", "answerX": "fQ=="}, {"theme": "Materialidade", "critical": false, "weight": 1, "q": "A banca inclui muitos detalhes de endpoint, versão de agente e tráfego anômalo. Como o candidato deve usar esses dados?", "alts": ["Separar ruído operacional de fatos materiais, aproveitando evidências técnicas apenas quando sustentarem risco, causa ou impacto.", "Usar todos os detalhes técnicos no parecer, pois maior volume de informação torna a conclusão mais robusta.", "Descartar os dados técnicos, pois GRC não deve considerar evidências produzidas por ferramentas de segurança.", "Converter cada alerta em achado independente, pois eventos de segurança sempre indicam não conformidade formal."], "commentX": "DBQWABUBEysyDQU3EEEDHUQgN2NAU0RXRFNbLggKAgUgVkEpDBoACAcXEm0VscACAAghPF5iFpDSRgxANz0xWVNdEkdPWywFAUMSMAsVCAcaAAlPERMkFbHAEwcObnNOLQs3CKXC7uQ9bw1RUUdFWxZiBAgGCDEXTU0bBxIHAFIOOEEADAIBDCc9SSOm9KLFCgM=", "answerX": "fQ=="}, {"theme": "Aprovação executiva", "critical": false, "weight": 1, "q": "O comitê aprova exceção por 180 dias para integração sem controles completos. Qual condição torna a decisão defensável?", "alts": ["Exceção formal, limitada, justificada, com monitoramento, controles compensatórios, dono, prazo e revisão executiva definida.", "Registro em ata informando que a área técnica está ciente, sem necessidade de detalhar risco residual ou compensações.", "Comunicação por e-mail do patrocinador do projeto, suficiente para demonstrar ciência e urgência do negócio.", "Classificação como exceção permanente, pois integrações pós-aquisição costumam exigir flexibilidade operacional contínua."], "commentX": "CBkRDKLJouE8DSYANQQIFu7mJCZBEvObFlxVMAwPD01lFAgAABoAAA5eQScUAR0ICAghMkkjSXMMCQtEMz0xTFZRHhZZVS9BDQwMNR0PHggaotcdGw4+TVINDgAObnNdMAQpDkYADTU3NURB85FZFBoHGQ0GouK7wgJJHgQWAhMPKA8GDEEdBC9zTi0LJxMJCUhnkeoNVEJTUVNWKwUPBwRr", "answerX": "fQ=="}];
+
+function xorDecodeB64(b64, key) {
+  const bin = atob(b64);
+  let out = "";
+  for (let i = 0; i < bin.length; i++) {
+    out += String.fromCharCode(bin.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+  }
+  return decodeURIComponent(escape(out));
+}
+
+function shuffle(a) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+let exam = shuffle(BANK).map((q, qi) => {
+  const originalCorrect = parseInt(xorDecodeB64(q.answerX, SALT + "::ANS"), 10);
+  const options = shuffle(q.alts.map((text, idx) => ({ text, idx })));
+  const newCorrect = options.findIndex(o => o.idx === originalCorrect);
+  return {...q, options, correct: newCorrect, number: qi + 1};
+});
+
+const quiz = document.getElementById("quiz");
+exam.forEach((q, i) => {
+  const div = document.createElement("div");
+  div.className = "card card-animate";
+  div.style.animationDelay = (0.05 * i + 0.2) + "s";
+  const isCrit = q.critical;
+  div.innerHTML = `
+    <span class="badge${isCrit ? ' critical' : ''}">${q.theme}${isCrit ? ' · CRÍTICA' : ''} · peso ${q.weight}</span>
+    <div class="qtitle">${i+1}. ${q.q}</div>
+    ${q.options.map((op, j) => `
+      <label class="option">
+        <input type="radio" name="q${i}" value="${j}">
+        <span>${op.text}</span>
+      </label>`).join("")}
+  `;
+  quiz.appendChild(div);
+});
+
+function finalizar() {
+  const nome = document.getElementById("nome").value.trim();
+  const org = document.getElementById("org").value.trim();
+  if (!nome) { alert("Informe o nome completo do participante."); return; }
+
+  let acertos = 0, erros = 0, bruto = 0, max = 0, penalidade = 0;
+  let criticasErradas = [];
+  let parecer = [];
+  let respostas = [];
+
+  exam.forEach((q, i) => {
+    max += q.weight;
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const marked = sel ? parseInt(sel.value, 10) : null;
+    const ok = marked === q.correct;
+    if (ok) {
+      acertos++;
+      bruto += q.weight;
+      const comment = xorDecodeB64(q.commentX, SALT);
+      parecer.push({tema: q.theme, texto: comment});
+    } else {
+      erros++;
+      penalidade += q.critical ? 2 : 1;
+      if (q.critical) criticasErradas.push(q.theme);
+    }
+    respostas.push({numero: i+1, tema: q.theme, ok, peso: q.weight});
+  });
+
+  const scoreFinal = Math.max(0, Math.round(((bruto - penalidade) / max) * 100));
+  const aprovado = acertos >= 16 && criticasErradas.length === 0;
+  const res = document.getElementById("resultado");
+  res.className = "result " + (aprovado ? "pass" : "fail");
+  res.innerHTML = `
+    <h3>${aprovado ? "✦ Aprovado" : "✕ Reprovado"}</h3>
+    <p><strong>Participante:</strong> ${escapeHtml(nome)}${org ? " · " + escapeHtml(org) : ""}</p>
+    <p><strong>Acertos:</strong> ${acertos}/20 &nbsp;·&nbsp; <strong>Score com penalidades:</strong> ${scoreFinal}% &nbsp;·&nbsp; <strong>Críticas erradas:</strong> ${criticasErradas.length ? criticasErradas.join(", ") : "nenhuma"}</p>
+    <p class="small">Regra: 16 acertos mínimos + nenhuma falha crítica. Penalidade: erro comum −1; erro crítico −2 no score ponderado.</p>
+  `;
+
+  if (aprovado) {
+    gerarPDF(nome, org, acertos, scoreFinal, parecer, respostas);
+    gerarCertificado(nome, org, scoreFinal);
+  }
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+
+function gerarPDF(nome, org, acertos, score, parecer, respostas) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:"mm", format:"a4"});
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 18;
+  let y = 18;
+
+  function addTitle(t, size=16) { doc.setFont("helvetica","bold"); doc.setFontSize(size); doc.text(t, margin, y); y += size * 0.55 + 5; }
+  function addText(t, size=10) {
+    doc.setFont("helvetica","normal"); doc.setFontSize(size);
+    const lines = doc.splitTextToSize(t, pageW - margin*2);
+    if (y + lines.length * 5 > 280) { doc.addPage(); y = 18; }
+    doc.text(lines, margin, y); y += lines.length * 5 + 3;
+  }
+  function addLine() { doc.setDrawColor(176,141,87); doc.line(margin, y, pageW-margin, y); y += 8; }
+
+  doc.setFillColor(4,14,30); doc.rect(0,0,pageW,297,"F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(24);
+  doc.text("Relatório de Avaliação GRC", margin, 45);
+  doc.setFontSize(13); doc.setFont("helvetica","normal");
+  doc.text("Be Safe Inc · Avaliação Técnica Situacional", margin, 56);
+  doc.setTextColor(228,185,106); doc.setFontSize(11);
+  doc.text("Mariana BS — Cybersecurity Engineer", margin, 70);
+  doc.setTextColor(255,255,255); doc.setFontSize(12);
+  doc.text("Participante: " + nome, margin, 95);
+  if (org) doc.text("Organização/Turma: " + org, margin, 103);
+  doc.text("Resultado: APROVADO · " + acertos + "/20 · Score " + score + "%", margin, 116);
+  doc.setTextColor(200,200,200); doc.setFontSize(9);
+  doc.text("Documento gerado automaticamente após aprovação mínima e ausência de falhas críticas.", margin, 278);
+
+  doc.addPage(); doc.setTextColor(17,24,39); y = 18;
+  addTitle("1. Parecer executivo", 16);
+  addText("O participante demonstrou capacidade de diferenciar ruído operacional de fatos materiais de GRC, priorizando governança, risco, conformidade, terceiros, privacidade, continuidade, evidência e accountability. A aprovação exige no mínimo 16 acertos em 20 e ausência de erro em questões críticas.");
+  addLine();
+
+  addTitle("2. Síntese dos fundamentos corretos", 14);
+  parecer.forEach((p, idx) => {
+    addText((idx+1) + ". [" + p.tema + "] " + p.texto, 9.5);
+  });
+  addLine();
+
+  addTitle("3. Resultado por questão", 14);
+  respostas.forEach(r => {
+    addText("Questão " + r.numero + " · " + r.tema + " · " + (r.ok ? "correta" : "incorreta") + " · peso " + r.peso, 9);
+  });
+
+  doc.addPage(); y = 18;
+  addTitle("4. Enquadramento de referência", 14);
+  addText("Referências usadas no desenho da prova: NIST CSF 2.0 para comunicação e priorização de risco de cibersegurança; ISO/IEC 27001:2022 para requisitos de SGSI; COBIT 2019 para governança e gestão de I&T; NIST AI RMF 1.0 para governança de riscos de IA; LGPD para tratamento de dados pessoais no contexto brasileiro.");
+  addText("Este documento tem finalidade educacional e não substitui auditoria formal independente.");
+  doc.save("parecer_grc_" + slug(nome) + ".pdf");
+}
+
+function gerarCertificado(nome, org, score) {
+  const c = document.getElementById("certCanvas");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+
+  // Background navy gradient
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, "#040e1e");
+  bgGrad.addColorStop(0.5, "#071529");
+  bgGrad.addColorStop(1, "#040e1e");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Blue radial glow top-left
+  const glowL = ctx.createRadialGradient(W * 0.15, H * 0.15, 0, W * 0.15, H * 0.15, W * 0.4);
+  glowL.addColorStop(0, "rgba(26,74,138,0.20)");
+  glowL.addColorStop(1, "transparent");
+  ctx.fillStyle = glowL;
+  ctx.fillRect(0, 0, W, H);
+
+  // Gold radial glow bottom-right
+  const glowR = ctx.createRadialGradient(W * 0.85, H * 0.85, 0, W * 0.85, H * 0.85, W * 0.4);
+  glowR.addColorStop(0, "rgba(201,151,58,0.12)");
+  glowR.addColorStop(1, "transparent");
+  ctx.fillStyle = glowR;
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer border (double gold lines)
+  ctx.strokeStyle = "#7a5c2a";
+  ctx.lineWidth = 22;
+  ctx.strokeRect(22, 22, W-44, H-44);
+
+  ctx.strokeStyle = "#c9973a";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40, 40, W-80, H-80);
+
+  ctx.strokeStyle = "#e4b96a";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(46, 46, W-92, H-92);
+
+  // Top gold shimmer bar
+  const shimmer = ctx.createLinearGradient(60, 70, W-60, 70);
+  shimmer.addColorStop(0, "transparent");
+  shimmer.addColorStop(0.3, "#c9973a");
+  shimmer.addColorStop(0.5, "#f5e6c8");
+  shimmer.addColorStop(0.7, "#c9973a");
+  shimmer.addColorStop(1, "transparent");
+  ctx.fillStyle = shimmer;
+  ctx.fillRect(60, 68, W-120, 3);
+
+  // Bottom shimmer
+  ctx.fillStyle = shimmer;
+  ctx.fillRect(60, H-72, W-120, 3);
+
+  // Corner ornaments
+  function drawCorner(x, y, flipX, flipY) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(flipX, flipY);
+    ctx.strokeStyle = "#c9973a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 30); ctx.lineTo(0, 0); ctx.lineTo(30, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI / 2);
+    ctx.strokeStyle = "#e4b96a";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+  drawCorner(60, 60, 1, 1);
+  drawCorner(W-60, 60, -1, 1);
+  drawCorner(60, H-60, 1, -1);
+  drawCorner(W-60, H-60, -1, -1);
+
+  // Shield / seal icon (center top)
+  const sx = W / 2, sy = 118;
+  ctx.save();
+  ctx.strokeStyle = "#c9973a";
+  ctx.lineWidth = 2;
+  ctx.fillStyle = "rgba(201,151,58,0.08)";
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - 28);
+  ctx.lineTo(sx + 22, sy - 18);
+  ctx.lineTo(sx + 22, sy + 4);
+  ctx.quadraticCurveTo(sx + 22, sy + 20, sx, sy + 28);
+  ctx.quadraticCurveTo(sx - 22, sy + 20, sx - 22, sy + 4);
+  ctx.lineTo(sx - 22, sy - 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // GRC text in shield
+  ctx.fillStyle = "#e4b96a";
+  ctx.font = "bold 13px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("GRC", sx, sy + 6);
+  ctx.restore();
+
+  // CERTIFICADO title
+  const titleGrad = ctx.createLinearGradient(W/2 - 300, 0, W/2 + 300, 0);
+  titleGrad.addColorStop(0, "#c9973a");
+  titleGrad.addColorStop(0.5, "#f5e6c8");
+  titleGrad.addColorStop(1, "#c9973a");
+  ctx.fillStyle = titleGrad;
+  ctx.font = "bold 72px Georgia";
+  ctx.textAlign = "center";
+  ctx.fillText("CERTIFICADO", W/2, 225);
+
+  // Subtitle line
+  ctx.fillStyle = "#8fa3c8";
+  ctx.font = "22px Arial";
+  ctx.fillText("Desafio GRC · Avaliação Técnica Situacional · Be Safe Inc", W/2, 262);
+
+  // Thin divider
+  ctx.strokeStyle = "rgba(201,151,58,0.4)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - 280, 282); ctx.lineTo(W/2 + 280, 282);
+  ctx.stroke();
+
+  // "Certificamos que"
+  ctx.fillStyle = "#8fa3c8";
+  ctx.font = "18px Arial";
+  ctx.fillText("Certificamos que", W/2, 320);
+
+  // Participant name
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 46px Georgia";
+  ctx.fillText(nome, W/2, 375);
+
+  if (org) {
+    ctx.fillStyle = "#8fa3c8";
+    ctx.font = "18px Arial";
+    ctx.fillText(org, W/2, 410);
+  }
+
+  // Completion statement
+  ctx.fillStyle = "#d8e8ff";
+  ctx.font = "20px Arial";
+  ctx.fillText("concluiu com aprovação a avaliação prática de Governança, Riscos e Conformidade", W/2, 455);
+
+  // Score badge
+  const bx = W/2, by = 498;
+  ctx.fillStyle = "rgba(201,151,58,0.15)";
+  ctx.strokeStyle = "rgba(201,151,58,0.5)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(bx - 160, by - 22, 320, 38, 19);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#e4b96a";
+  ctx.font = "bold 17px Arial";
+  ctx.fillText("Score: " + score + "%  ·  Carga horária: 1 hora", bx, by + 4);
+
+  // Content summary box
+  const sumY = 548;
+  ctx.fillStyle = "rgba(26,74,138,0.20)";
+  ctx.strokeStyle = "rgba(201,151,58,0.25)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(100, sumY, W - 200, 220, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#c9973a";
+  ctx.font = "bold 15px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("CONTEÚDO ABORDADO", W/2, sumY + 28);
+
+  ctx.strokeStyle = "rgba(201,151,58,0.3)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(160, sumY + 36); ctx.lineTo(W - 160, sumY + 36);
+  ctx.stroke();
+
+  const topics = [
+    "Governança Corporativa · Gestão de Riscos · Conformidade e Auditoria",
+    "NIST CSF 2.0 · ISO/IEC 27001:2022 · COBIT 2019 · NIST AI RMF 1.0 · LGPD",
+    "Due Diligence em M&A · Gestão de Terceiros · Governança de IA",
+    "Evidência de Controle · Risco Residual · Plano de Ação · Materialidade",
+    "Continuidade de Negócios · Controles Compensatórios · Métricas de Maturidade GRC"
+  ];
+  ctx.fillStyle = "#a0bde0";
+  ctx.font = "14px Arial";
+  topics.forEach((t, i) => {
+    ctx.fillText(t, W/2, sumY + 62 + i * 30);
+  });
+
+  // Divider
+  ctx.strokeStyle = "rgba(201,151,58,0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - 250, 796); ctx.lineTo(W/2 + 250, 796);
+  ctx.stroke();
+
+  // Signature area
+  ctx.fillStyle = "#e4b96a";
+  ctx.font = "italic bold 30px Georgia";
+  ctx.fillText("Mariana BS", W/2, 840);
+  ctx.fillStyle = "#8fa3c8";
+  ctx.font = "16px Arial";
+  ctx.fillText("Cybersecurity Engineer · Be Safe Inc · 2026", W/2, 864);
+
+  // Dot ornaments in footer
+  for (let i = -3; i <= 3; i++) {
+    ctx.fillStyle = i === 0 ? "#c9973a" : "rgba(201,151,58,0.3)";
+    ctx.beginPath();
+    ctx.arc(W/2 + i * 22, 900, i === 0 ? 4 : 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = "certificado_grc_" + slug(nome) + ".png";
+  a.click();
+}
+
+function slug(s) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"").toLowerCase();
+}
+</script>
+</body>
+</html>
